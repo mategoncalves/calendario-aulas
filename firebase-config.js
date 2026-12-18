@@ -13,6 +13,6 @@ export const firebaseConfig = {
 // Apenas estes e-mails conseguem ver e editar o calendário.
 // (A regra de verdade está em firestore.rules; esta lista só melhora a mensagem de erro.)
 export const emailsPermitidos = [
-  "EMAIL_DO_MATEUS@exemplo.com",
+  "mategoncalves@gmail.com",
   "EMAIL_DO_ABRAAO@exemplo.com",
 ];

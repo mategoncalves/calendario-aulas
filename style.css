@@ -145,3 +145,27 @@ dialog { max-height: 95vh; }
 .rcol:focus-visible { background: rgba(47,95,208,.05); }
 .linha { align-items: start; }
 .roleta { border: none; background: #f4f6f9; }
+
+/* Corpo: calendário + painel lateral */
+.corpo { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 1rem; align-items: start; }
+.lateral {
+  background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; padding: 1rem;
+  position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; margin-top: 1.6rem;
+}
+.lateral h2 { margin: 0 0 .7rem; font-size: 1.05rem; }
+.lat-totais { display: grid; gap: .35rem; padding-bottom: .7rem; border-bottom: 1px solid var(--borda); }
+.lat-totais div { display: flex; justify-content: space-between; align-items: baseline; font-size: .9rem; }
+.lat-totais strong { font-size: 1rem; }
+.ok { color: var(--pago); }
+.pend { color: var(--pend); }
+#lat-qtd { margin: .6rem 0; font-size: .82rem; }
+.lat-alunos { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.lat-alunos li { border: 1px solid var(--borda); border-radius: 8px; padding: .5rem .6rem; }
+.lat-linha { display: flex; justify-content: space-between; gap: .5rem; font-size: .92rem; }
+.lat-linha strong:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lat-det { font-size: .78rem; margin-top: .1rem; }
+.lat-status { font-size: .78rem; font-weight: 600; margin-top: .2rem; }
+@media (max-width: 1000px) {
+  .corpo { grid-template-columns: 1fr; }
+  .lateral { position: static; max-height: none; margin-top: 0; order: -1; }
+}

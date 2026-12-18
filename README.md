@@ -46,6 +46,7 @@ Pronto: os dois entram com e-mail e senha e veem o mesmo calendário, que atuali
 - **Marcar aula:** clique num dia (ou em **+ Nova aula**).
 - **Editar / excluir:** clique na aula.
 - **Pago / Não pago:** clique na etiqueta da própria aula.
+- **Resumo do mês:** o painel ao lado mostra, por professor, aulas, horas, valor total (aula + deslocamento), recebido e a receber.
 - **Ementa:** escolha a matéria e o ano do aluno e marque os conteúdos. Em **Outra** (ensino superior) a ementa vira texto livre.
 - **Horário:** de meia em meia hora. **Duração:** 1 ou 2 horas.
 - No celular o mês vira uma lista com só os dias que têm aula.

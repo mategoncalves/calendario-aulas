@@ -8,6 +8,8 @@ const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, "0");
 const isoData = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const NOMES_DIA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const brl = (v) => (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const totalAula = (a) => (Number(a.valor) || 0) + (Number(a.deslocamento) || 0);
 
 let mesAtual = new Date(); mesAtual.setDate(1);
 let aulas = [];          // aulas do intervalo visível
@@ -221,6 +223,57 @@ function desenhar() {
   $("resumo").textContent = doMes.length
     ? `${doMes.length} aula(s) no mês · ${pend} não paga(s)`
     : "";
+  desenharLateral(doMes);
+}
+
+/* ---------- Painel lateral: total do mês por professor ---------- */
+
+function desenharLateral(doMes) {
+  const mes = mesAtual.toLocaleDateString("pt-BR", { month: "long" });
+  $("lat-titulo").textContent = `Resumo de ${mes}`;
+
+  const porProf = new Map();
+  for (const a of doMes) {
+    const k = a.professor || "Sem professor";
+    const r = porProf.get(k) ?? { aluno: k, aulas: 0, minutos: 0, total: 0, pago: 0, deslocamento: 0, alunos: new Set() };
+    r.aulas++;
+    r.alunos.add(a.aluno);
+    r.minutos += Number(a.duracao) || 60;
+    r.total += totalAula(a);
+    r.deslocamento += Number(a.deslocamento) || 0;
+    if (a.pago) r.pago += totalAula(a);
+    porProf.set(k, r);
+  }
+  const linhas = [...porProf.values()].sort((x, y) => y.total - x.total || x.aluno.localeCompare(y.aluno));
+  const total = linhas.reduce((s, r) => s + r.total, 0);
+  const pago = linhas.reduce((s, r) => s + r.pago, 0);
+  $("lat-total").textContent = brl(total);
+  $("lat-recebido").textContent = brl(pago);
+  $("lat-receber").textContent = brl(total - pago);
+  const horas = doMes.reduce((s, a) => s + (Number(a.duracao) || 60), 0) / 60;
+  $("lat-qtd").textContent = doMes.length
+    ? `${doMes.length} aula${doMes.length > 1 ? "s" : ""} · ${horas.toLocaleString("pt-BR")} h · ${new Set(doMes.map((a) => a.aluno)).size} aluno(s)`
+    : "Nenhuma aula neste mês.";
+
+  $("lat-alunos").replaceChildren(...linhas.map((r) => {
+    const li = document.createElement("li");
+    const topo = document.createElement("div");
+    topo.className = "lat-linha";
+    const nome = document.createElement("strong"); nome.textContent = r.aluno;
+    const val = document.createElement("strong"); val.textContent = brl(r.total);
+    topo.append(nome, val);
+    const det = document.createElement("div");
+    det.className = "lat-det muted";
+    const h = (r.minutos / 60).toLocaleString("pt-BR");
+    det.textContent = `${r.aulas} aula${r.aulas > 1 ? "s" : ""} · ${h} h · ${r.alunos.size} aluno${r.alunos.size > 1 ? "s" : ""}` + (r.deslocamento ? ` · desloc. ${brl(r.deslocamento)}` : "");
+    li.append(topo, det);
+    const falta = r.total - r.pago;
+    const st = document.createElement("div");
+    st.className = "lat-status " + (falta > 0.004 ? "pend" : "ok");
+    st.textContent = falta > 0.004 ? `${brl(falta)} a receber` : (r.total ? "Tudo pago" : "Sem valor informado");
+    li.append(st);
+    return li;
+  }));
 }
 
 function chipAula(a) {
@@ -231,6 +284,7 @@ function chipAula(a) {
     a.professor && `Professor: ${a.professor}`,
     (a.responsavel || a.contato) && `Responsável: ${[a.responsavel, a.contato].filter(Boolean).join(" · ")}`,
     a.ano && nomeAno[a.ano],
+    (a.valor || a.deslocamento) && `Valor: ${brl(Number(a.valor))}` + (a.deslocamento ? ` + deslocamento ${brl(Number(a.deslocamento))}` : ""),
     a.topicos?.length && `\n${a.topicos.map((t) => "• " + t).join("\n")}`,
     a.ementa && `\n${a.ementa}`,
   ].filter(Boolean).join("\n");
@@ -283,6 +337,8 @@ function abrirForm(aula, data) {
   $("f-professor").value = aula?.professor ?? "";
   $("f-responsavel").value = aula?.responsavel ?? "";
   $("f-contato").value = aula?.contato ?? "";
+  $("f-valor").value = aula?.valor ?? "";
+  $("f-deslocamento").value = aula?.deslocamento ?? "";
 
   // Sugestões de alunos já cadastrados (preenchem responsável e contato)
   $("lista-alunos").replaceChildren(...[...new Set(aulas.map((x) => x.aluno).filter(Boolean))].map((n) => {
@@ -302,6 +358,8 @@ $("form-aula").addEventListener("submit", async (e) => {
     data: $("f-data").value,
     hora: $("f-hora").value,
     duracao: Number($("f-duracao").value) || 60,
+    valor: Number($("f-valor").value) || 0,
+    deslocamento: Number($("f-deslocamento").value) || 0,
     ...dadosMateria(),
     pago: $("f-pago").checked,
     professor: $("f-professor").value,
@@ -330,6 +388,8 @@ $("f-aluno").addEventListener("change", () => {
   if (!ultima) return;
   if (!$("f-responsavel").value) $("f-responsavel").value = ultima.responsavel || "";
   if (!$("f-contato").value) $("f-contato").value = ultima.contato || "";
+  if (!$("f-valor").value && ultima.valor) $("f-valor").value = ultima.valor;
+  if (!$("f-deslocamento").value && ultima.deslocamento) $("f-deslocamento").value = ultima.deslocamento;
   if (!$("f-professor").value) $("f-professor").value = ultima.professor || "";
   if (!$("f-ano").value && ultima.ano) { $("f-ano").value = ultima.ano; desenharEmenta(marcadosAtuais()); }
 });

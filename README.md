@@ -1,7 +1,7 @@
 # Calendário de Aulas
 
 Site de uma página só: um calendário mensal onde Mateus e Abraão marcam aulas particulares.
-Cada aula tem aluno, data, horário, duração, matéria, ementa e a flag **Pago / Não pago**,
+Cada aula tem aluno, professor, responsável e contato, data, horário, duração, matéria, ementa e a flag **Pago / Não pago**,
 que alterna com um clique direto no calendário.
 
 - **Hospedagem:** GitHub Pages (grátis).

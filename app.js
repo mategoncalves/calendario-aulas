@@ -188,15 +188,22 @@ function desenhar() {
 function chipAula(a) {
   const el = document.createElement("div");
   el.className = "aula" + (a.pago ? " pago" : "");
-  el.title = `${a.hora} · ${a.aluno} · ${a.materia}${a.ementa ? "\n\n" + a.ementa : ""}`;
+  el.title = [
+    `${a.hora} · ${a.aluno} · ${a.materia}`,
+    a.professor && `Professor: ${a.professor}`,
+    (a.responsavel || a.contato) && `Responsável: ${[a.responsavel, a.contato].filter(Boolean).join(" · ")}`,
+    a.ementa && `\n${a.ementa}`,
+  ].filter(Boolean).join("\n");
   el.addEventListener("click", (e) => { e.stopPropagation(); abrirForm(a); });
 
   const txt = document.createElement("span");
   txt.className = "txt";
   const h = document.createElement("span"); h.className = "hora"; h.textContent = a.hora + " ";
   const al = document.createTextNode(a.aluno);
+  const pr = document.createElement("span"); pr.className = "prof";
+  pr.textContent = a.professor ? ` · ${a.professor}` : "";
   const m = document.createElement("span"); m.className = "mat"; m.textContent = a.materia;
-  txt.append(h, al, m);
+  txt.append(h, al, pr, m);
 
   // Flag pago / não pago: alterna com um clique, direto no calendário.
   const flag = document.createElement("button");
@@ -229,6 +236,14 @@ function abrirForm(aula, data) {
   $("f-materia").value = aula?.materia ?? "";
   $("f-ementa").value = aula?.ementa ?? "";
   $("f-pago").checked = aula?.pago ?? false;
+  $("f-professor").value = aula?.professor ?? "";
+  $("f-responsavel").value = aula?.responsavel ?? "";
+  $("f-contato").value = aula?.contato ?? "";
+
+  // Sugestões de alunos já cadastrados (preenchem responsável e contato)
+  $("lista-alunos").replaceChildren(...[...new Set(aulas.map((x) => x.aluno).filter(Boolean))].map((n) => {
+    const o = document.createElement("option"); o.value = n; return o;
+  }));
 
   // Sugestões de matérias já usadas
   const dl = $("lista-materias");
@@ -250,6 +265,9 @@ $("form-aula").addEventListener("submit", async (e) => {
     materia: $("f-materia").value.trim(),
     ementa: $("f-ementa").value.trim(),
     pago: $("f-pago").checked,
+    professor: $("f-professor").value,
+    responsavel: $("f-responsavel").value.trim(),
+    contato: $("f-contato").value.trim(),
   };
   try {
     if (aulaEditando) await store.atualizar(aulaEditando, dados);
@@ -264,6 +282,16 @@ $("form-aula").addEventListener("submit", async (e) => {
     console.error(err);
     $("aula-erro").textContent = "Não foi possível salvar. Tente de novo.";
   }
+});
+
+// Ao escolher um aluno já conhecido, completa responsável e contato se estiverem vazios.
+$("f-aluno").addEventListener("change", () => {
+  const nome = $("f-aluno").value.trim().toLowerCase();
+  const ultima = [...aulas].reverse().find((x) => (x.aluno || "").toLowerCase() === nome);
+  if (!ultima) return;
+  if (!$("f-responsavel").value) $("f-responsavel").value = ultima.responsavel || "";
+  if (!$("f-contato").value) $("f-contato").value = ultima.contato || "";
+  if (!$("f-professor").value) $("f-professor").value = ultima.professor || "";
 });
 
 $("btn-cancelar").addEventListener("click", () => $("dlg-aula").close());

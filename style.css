@@ -39,7 +39,7 @@ body { margin: 0; }
 .login-card h1 { margin: 0; font-size: 1.4rem; }
 
 label { display: grid; gap: .25rem; font-size: .9rem; font-weight: 500; }
-input, textarea {
+input, textarea, select {
   font: inherit; padding: .5rem .6rem; border: 1px solid var(--borda);
   border-radius: 8px; background: #fff; width: 100%;
 }
@@ -79,6 +79,7 @@ label.check input { width: auto; }
 .aula .mat { display: block; overflow: hidden; text-overflow: ellipsis; }
 .aula .hora { font-weight: 600; }
 .aula .mat { color: var(--muted); }
+.aula .prof { font-size: .72rem; font-weight: 600; color: var(--primario); }
 .flag {
   flex: none; font: inherit; font-size: .68rem; font-weight: 700; border-radius: 999px;
   padding: .05rem .45rem; cursor: pointer; border: 1px solid currentColor; background: #fff;
@@ -92,6 +93,7 @@ dialog { border: none; border-radius: 14px; padding: 0; width: min(560px, 95vw);
 dialog::backdrop { background: rgba(20, 24, 33, .45); }
 #form-aula { padding: 1.4rem; display: grid; gap: .8rem; }
 #form-aula h2 { margin: 0; }
+.linha2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 .linha { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: .6rem; }
 .rodape { display: flex; gap: .5rem; align-items: center; }
 .espaco { flex: 1; }
@@ -108,5 +110,6 @@ dialog::backdrop { background: rgba(20, 24, 33, .45); }
   .aula .mat::before { content: " · "; }
   .flag { font-size: .75rem; padding: .15rem .6rem; }
   .linha { grid-template-columns: 1fr 1fr; }
+  .linha2 { grid-template-columns: 1fr; }
   .linha label:first-child { grid-column: 1 / -1; }
 }

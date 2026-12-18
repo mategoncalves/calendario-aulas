@@ -48,7 +48,21 @@
   <dialog id="dlg-aula">
     <form id="form-aula" method="dialog">
       <h2 id="dlg-titulo">Nova aula</h2>
-      <label>Aluno<input id="f-aluno" required maxlength="100"></label>
+      <div class="linha2">
+        <label>Aluno<input id="f-aluno" required maxlength="100" list="lista-alunos" autocomplete="off"></label>
+        <label>Professor
+          <select id="f-professor" required>
+            <option value="">Escolha...</option>
+            <option>Mateus</option>
+            <option>Abraão</option>
+          </select>
+        </label>
+      </div>
+      <datalist id="lista-alunos"></datalist>
+      <div class="linha2">
+        <label>Responsável<input id="f-responsavel" maxlength="100"></label>
+        <label>Contato do responsável<input id="f-contato" maxlength="100" placeholder="(11) 91234-5678"></label>
+      </div>
       <div class="linha">
         <label>Data<input type="date" id="f-data" required></label>
         <label>Horário<input type="time" id="f-hora" required></label>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Calendário de Aulas</title>
-  <link rel="stylesheet" href="style.css?v=20261218c">
+  <link rel="stylesheet" href="style.css?v=20261218d">
 </head>
 <body>
   <!-- Tela de login -->
@@ -45,7 +45,8 @@
         </div>
         <div id="grade" class="grade"></div>
       </div>
-      <aside id="lateral" class="lateral" aria-label="Resumo do mês por professor">
+      <aside id="lateral" class="lateral" aria-label="Resumo do mês e tabela de preços">
+       <section class="lat-card">
         <h2 id="lat-titulo">Resumo do mês</h2>
         <div class="lat-totais">
           <div><span class="muted">Total</span> <strong id="lat-total">R$ 0,00</strong></div>
@@ -54,6 +55,19 @@
         </div>
         <p id="lat-qtd" class="muted"></p>
         <ul id="lat-alunos" class="lat-alunos"></ul>
+       </section>
+       <section class="lat-card">
+        <div class="lat-cab">
+          <h2>Tabela de preços</h2>
+          <button type="button" id="btn-precos" class="link">Editar</button>
+        </div>
+        <form id="form-precos">
+          <div class="preco-linha"><span>Fundamental e Médio</span><strong id="p-basico-txt"></strong><input type="number" id="p-basico" min="0" step="1" hidden></div>
+          <div class="preco-linha"><span>Ensino superior (Outra)</span><strong id="p-superior-txt"></strong><input type="number" id="p-superior" min="0" step="1" hidden></div>
+          <p class="muted nota">Valores por hora de aula. O deslocamento é somado à parte.</p>
+          <button type="submit" id="btn-precos-salvar" class="btn primario" hidden>Salvar preços</button>
+        </form>
+       </section>
       </aside>
     </div>
   </section>
@@ -101,10 +115,6 @@
         </label>
       </div>
       <div class="linha2">
-        <label>Valor por hora (R$)<input type="number" id="f-valor" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>
-        <label>Deslocamento (R$)<input type="number" id="f-deslocamento" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>
-      </div>
-      <div class="linha2">
         <label>Matéria
           <select id="f-materia" required>
             <option value="">Escolha...</option>
@@ -123,7 +133,14 @@
         <div id="ementa-caixas"></div>
         <textarea id="f-ementa" rows="6" hidden placeholder="Conteúdo da aula, tópicos, exercícios..."></textarea>
       </fieldset>
-      <label class="check"><input type="checkbox" id="f-pago"> Aula paga</label>
+      <div class="linha2 custo">
+        <label>Deslocamento (R$)<input type="number" id="f-deslocamento" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>
+        <div class="preco-info"><span class="muted">Valor da aula</span><strong id="f-preco">—</strong></div>
+      </div>
+      <div class="flags">
+        <label class="check"><input type="checkbox" id="f-pago"> Aula paga</label>
+        <label class="check"><input type="checkbox" id="f-cortesia"> Cortesia (sem custo)</label>
+      </div>
       <p id="aula-erro" class="erro" role="alert"></p>
       <div class="rodape">
         <button type="button" id="btn-excluir" class="btn perigo">Excluir</button>
@@ -134,6 +151,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="app.js?v=20261218c"></script>
+  <script type="module" src="app.js?v=20261218d"></script>
 </body>
 </html>

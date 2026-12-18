@@ -17,6 +17,10 @@ service cloud.firestore {
       allow read, write: if permitido();
     }
 
+    match /config/{configId} {
+      allow read, write: if permitido();
+    }
+
     // Qualquer outra coleção fica fechada.
     match /{document=**} {
       allow read, write: if false;

@@ -1,5 +1,5 @@
-import { firebaseConfig, emailsPermitidos } from "./firebase-config.js?v=20261218c";
-import { ANOS, MATERIAS, EMENTAS } from "./ementas.js?v=20261218c";
+import { firebaseConfig, emailsPermitidos } from "./firebase-config.js?v=20261218d";
+import { ANOS, MATERIAS, EMENTAS } from "./ementas.js?v=20261218d";
 
 const FB = "https://www.gstatic.com/firebasejs/12.19.0";
 const MODO_DEMO = !firebaseConfig.apiKey || firebaseConfig.apiKey === "COLE_AQUI";
@@ -9,10 +9,15 @@ const pad = (n) => String(n).padStart(2, "0");
 const isoData = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const NOMES_DIA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const brl = (v) => (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-// valor é por hora de aula; deslocamento é por aula
+// Preço por hora vem da tabela de preços (Fundamental/Médio ou Superior).
+// Cada aula guarda o preço/hora do momento em que foi salva (valorHora).
+// Cortesia: a aula não tem custo nenhum.
+let precos = { basico: 90, superior: 120 };
 const horasAula = (a) => (Number(a.duracao) || 60) / 60;
-const valorAula = (a) => (Number(a.valor) || 0) * horasAula(a);
-const totalAula = (a) => valorAula(a) + (Number(a.deslocamento) || 0);
+const precoNivel = (a) => (a.ano ? precos.basico : precos.superior);
+const valorHoraAula = (a) => (a.cortesia ? 0 : Number(a.valorHora ?? precoNivel(a)) || 0);
+const valorAula = (a) => valorHoraAula(a) * horasAula(a);
+const totalAula = (a) => (a.cortesia ? 0 : valorAula(a) + (Number(a.deslocamento) || 0));
 
 let mesAtual = new Date(); mesAtual.setDate(1);
 let aulas = [];          // aulas do intervalo visível
@@ -41,11 +46,13 @@ function storeDemo() {
     async excluir(id) { gravar(ler().filter((a) => a.id !== id)); },
     async sair() {},
     async carregarEmentas() { return EMENTAS; },
+    async lerPrecos() { return JSON.parse(localStorage.getItem("precos-demo") || "null"); },
+    async salvarPrecos(p) { localStorage.setItem("precos-demo", JSON.stringify(p)); },
   };
 }
 
 async function storeFirebase(user, fs, auth) {
-  const { getFirestore, collection, query, where, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, getDocs, writeBatch } = fs;
+  const { getFirestore, collection, query, where, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, getDocs, writeBatch, getDoc, setDoc } = fs;
   const db = getFirestore();
   const col = collection(db, "aulas");
   return {
@@ -58,6 +65,8 @@ async function storeFirebase(user, fs, auth) {
     atualizar: (id, dados) => updateDoc(doc(db, "aulas", id), { ...dados, atualizadoPor: user.email, atualizadoEm: serverTimestamp() }),
     excluir: (id) => deleteDoc(doc(db, "aulas", id)),
     sair: () => auth.signOut(auth.getAuth()),
+    async lerPrecos() { const d = await getDoc(doc(db, "config", "precos")); return d.exists() ? d.data() : null; },
+    salvarPrecos: (p) => setDoc(doc(db, "config", "precos"), { ...p, atualizadoPor: user.email, atualizadoEm: serverTimestamp() }),
 
     // Ementas ficam na coleção "ementas" (um documento por matéria e ano).
     // Se faltar algum documento, copia da ementa base (ementas.js).
@@ -142,6 +151,11 @@ async function iniciar() {
 }
 
 function mostrarCalendario() {
+  store.lerPrecos().then((p) => {
+    if (p) precos = { basico: Number(p.basico) || 90, superior: Number(p.superior) || 120 };
+    desenharPrecos(); desenhar();
+  }).catch((err) => console.warn("Usando preços padrão:", err));
+  desenharPrecos();
   store.carregarEmentas().then((m) => { if (m && Object.keys(m).length) ementas = m; })
     .catch((err) => console.warn("Usando ementa base:", err));
   $("tela-login").hidden = true;
@@ -222,7 +236,7 @@ function desenhar() {
 
   // Resumo do mês visível
   const doMes = aulas.filter((a) => a.data.slice(0, 7) === isoData(mesAtual).slice(0, 7));
-  const pend = doMes.filter((a) => !a.pago).length;
+  const pend = doMes.filter((a) => !a.pago && !a.cortesia).length;
   $("resumo").textContent = doMes.length
     ? `${doMes.length} aula(s) no mês · ${pend} não paga(s)`
     : "";
@@ -238,12 +252,13 @@ function desenharLateral(doMes) {
   const porProf = new Map();
   for (const a of doMes) {
     const k = a.professor || "Sem professor";
-    const r = porProf.get(k) ?? { aluno: k, aulas: 0, minutos: 0, total: 0, pago: 0, deslocamento: 0, alunos: new Set() };
+    const r = porProf.get(k) ?? { aluno: k, aulas: 0, minutos: 0, total: 0, pago: 0, deslocamento: 0, cortesias: 0, alunos: new Set() };
     r.aulas++;
+    if (a.cortesia) r.cortesias++;
     r.alunos.add(a.aluno);
     r.minutos += Number(a.duracao) || 60;
     r.total += totalAula(a);
-    r.deslocamento += Number(a.deslocamento) || 0;
+    if (!a.cortesia) r.deslocamento += Number(a.deslocamento) || 0;
     if (a.pago) r.pago += totalAula(a);
     porProf.set(k, r);
   }
@@ -268,12 +283,13 @@ function desenharLateral(doMes) {
     const det = document.createElement("div");
     det.className = "lat-det muted";
     const h = (r.minutos / 60).toLocaleString("pt-BR");
-    det.textContent = `${r.aulas} aula${r.aulas > 1 ? "s" : ""} · ${h} h · ${r.alunos.size} aluno${r.alunos.size > 1 ? "s" : ""}` + (r.deslocamento ? ` · desloc. ${brl(r.deslocamento)}` : "");
+    det.textContent = `${r.aulas} aula${r.aulas > 1 ? "s" : ""} · ${h} h · ${r.alunos.size} aluno${r.alunos.size > 1 ? "s" : ""}` + (r.deslocamento ? ` · desloc. ${brl(r.deslocamento)}` : "") +
+      (r.cortesias ? ` · ${r.cortesias} cortesia${r.cortesias > 1 ? "s" : ""}` : "");
     li.append(topo, det);
     const falta = r.total - r.pago;
     const st = document.createElement("div");
     st.className = "lat-status " + (falta > 0.004 ? "pend" : "ok");
-    st.textContent = falta > 0.004 ? `${brl(falta)} a receber` : (r.total ? "Tudo pago" : "Sem valor informado");
+    st.textContent = falta > 0.004 ? `${brl(falta)} a receber` : (r.total ? "Tudo pago" : "Sem valor a receber");
     li.append(st);
     return li;
   }));
@@ -281,13 +297,14 @@ function desenharLateral(doMes) {
 
 function chipAula(a) {
   const el = document.createElement("div");
-  el.className = "aula" + (a.pago ? " pago" : "");
+  el.className = "aula" + (a.cortesia ? " cortesia" : a.pago ? " pago" : "");
   el.title = [
     `${a.hora} · ${a.aluno} · ${a.materia}`,
     a.professor && `Professor: ${a.professor}`,
     (a.responsavel || a.contato) && `Responsável: ${[a.responsavel, a.contato].filter(Boolean).join(" · ")}`,
     a.ano && nomeAno[a.ano],
-    (a.valor || a.deslocamento) && `Valor: ${brl(Number(a.valor))}/h × ${horasAula(a)} h = ${brl(valorAula(a))}` + (a.deslocamento ? ` + deslocamento ${brl(Number(a.deslocamento))}` : "") + ` → total ${brl(totalAula(a))}`,
+    a.cortesia ? "Cortesia (sem custo)"
+      : `Valor: ${brl(valorHoraAula(a))}/h × ${horasAula(a)} h = ${brl(valorAula(a))}` + (a.deslocamento ? ` + deslocamento ${brl(Number(a.deslocamento))}` : "") + ` → total ${brl(totalAula(a))}`,
     a.topicos?.length && `\n${a.topicos.map((t) => "• " + t).join("\n")}`,
     a.ementa && `\n${a.ementa}`,
   ].filter(Boolean).join("\n");
@@ -315,6 +332,13 @@ function chipAula(a) {
     catch (err) { console.error(err); flag.disabled = false; }
   });
 
+  if (a.cortesia) {
+    const c = document.createElement("span");
+    c.className = "flag cortesia";
+    c.textContent = "Cortesia";
+    el.append(txt, c);
+    return el;
+  }
   el.append(txt, flag);
   return el;
 }
@@ -336,11 +360,12 @@ function abrirForm(aula, data) {
   $("f-ano").value = aula?.ano ?? "";
   $("f-ementa").value = aula?.ementa ?? "";
   desenharEmenta(aula?.topicos ?? []);
+  atualizarPrecoForm();
   $("f-pago").checked = aula?.pago ?? false;
+  $("f-cortesia").checked = aula?.cortesia ?? false;
   $("f-professor").value = aula?.professor ?? "";
   $("f-responsavel").value = aula?.responsavel ?? "";
   $("f-contato").value = aula?.contato ?? "";
-  $("f-valor").value = aula?.valor ?? "";
   $("f-deslocamento").value = aula?.deslocamento ?? "";
 
   // Sugestões de alunos já cadastrados (preenchem responsável e contato)
@@ -365,14 +390,15 @@ $("form-aula").addEventListener("submit", async (e) => {
     data: $("f-data").value,
     hora: $("f-hora").value,
     duracao: Number($("f-duracao").value) || 60,
-    valor: Number($("f-valor").value) || 0,
     deslocamento: Number($("f-deslocamento").value) || 0,
     ...dadosMateria(),
-    pago: $("f-pago").checked,
+    pago: $("f-cortesia").checked ? false : $("f-pago").checked,
+    cortesia: $("f-cortesia").checked,
     professor: $("f-professor").value,
     responsavel: $("f-responsavel").value.trim(),
     contato: $("f-contato").value.trim(),
   };
+  dados.valorHora = dados.cortesia ? 0 : precoNivel(dados);
   try {
     if (aulaEditando) await store.atualizar(aulaEditando, dados);
     else await store.criar(dados);
@@ -395,7 +421,6 @@ $("f-aluno").addEventListener("change", () => {
   if (!ultima) return;
   if (!$("f-responsavel").value) $("f-responsavel").value = ultima.responsavel || "";
   if (!$("f-contato").value) $("f-contato").value = ultima.contato || "";
-  if (!$("f-valor").value && ultima.valor) $("f-valor").value = ultima.valor;
   if (!$("f-deslocamento").value && ultima.deslocamento) $("f-deslocamento").value = ultima.deslocamento;
   if (!$("f-professor").value) $("f-professor").value = ultima.professor || "";
   if (!$("f-ano").value && ultima.ano) { $("f-ano").value = ultima.ano; desenharEmenta(marcadosAtuais()); }
@@ -558,6 +583,53 @@ $("ementa-caixas").addEventListener("change", atualizarContagem);
 $("f-materia").addEventListener("change", () => desenharEmenta());
 $("f-ano").addEventListener("change", () => desenharEmenta());
 const marcadosAtuais = () => [...$("ementa-caixas").querySelectorAll("input:checked")].map((c) => c.value);
+
+/* ---------- Valor da aula no formulário ---------- */
+
+function atualizarPrecoForm() {
+  const cort = $("f-cortesia").checked;
+  $("f-pago").disabled = cort;
+  if (cort) $("f-pago").checked = false;
+  $("f-deslocamento").disabled = cort;
+  const a = {
+    ano: $("f-materia").value === "Outra" ? "" : $("f-ano").value,
+    duracao: Number($("f-duracao").value) || 60,
+    deslocamento: Number($("f-deslocamento").value) || 0,
+    cortesia: cort,
+  };
+  if (cort) { $("f-preco").textContent = "Cortesia · R$ 0,00"; return; }
+  if (!$("f-materia").value) { $("f-preco").textContent = "—"; return; }
+  const ph = precoNivel(a);
+  $("f-preco").textContent = `${brl(ph)}/h × ${horasAula(a)} h` + (a.deslocamento ? ` + ${brl(a.deslocamento)}` : "") + ` = ${brl(ph * horasAula(a) + a.deslocamento)}`;
+}
+["f-cortesia", "f-materia", "f-ano", "f-duracao", "f-deslocamento"].forEach((id) => {
+  $(id).addEventListener("input", atualizarPrecoForm);
+  $(id).addEventListener("change", atualizarPrecoForm);
+});
+
+/* ---------- Tabela de preços (painel lateral) ---------- */
+
+function desenharPrecos() {
+  $("p-basico-txt").textContent = `${brl(precos.basico)}/h`;
+  $("p-superior-txt").textContent = `${brl(precos.superior)}/h`;
+}
+function editarPrecos(on) {
+  for (const k of ["basico", "superior"]) {
+    $(`p-${k}`).hidden = !on; $(`p-${k}-txt`).hidden = on;
+    $(`p-${k}`).value = precos[k];
+  }
+  $("btn-precos-salvar").hidden = !on;
+  $("btn-precos").textContent = on ? "Cancelar" : "Editar";
+}
+$("btn-precos").addEventListener("click", () => editarPrecos($("btn-precos-salvar").hidden));
+$("form-precos").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const novo = { basico: Number($("p-basico").value) || 0, superior: Number($("p-superior").value) || 0 };
+  try {
+    await store.salvarPrecos(novo);
+    precos = novo; desenharPrecos(); editarPrecos(false); desenhar();
+  } catch (err) { console.error(err); alertaErro("Não foi possível salvar os preços."); }
+});
 
 $("btn-cancelar").addEventListener("click", () => $("dlg-aula").close());
 $("btn-excluir").addEventListener("click", async () => {

@@ -81,11 +81,15 @@
         <label>Data<input type="date" id="f-data" required></label>
         <div class="campo-roleta">
           <span class="lbl">Horário</span>
-          <div class="roleta">
-            <div class="faixa"></div>
-            <div class="rcol" id="r-hora" tabindex="0" aria-label="Hora"></div>
-            <span class="sep">:</span>
-            <div class="rcol" id="r-min" tabindex="0" aria-label="Minutos"></div>
+          <button type="button" id="btn-hora" class="campo-hora" aria-haspopup="true" aria-expanded="false">14:00</button>
+          <div class="pop-roleta" id="pop-roleta" hidden>
+            <div class="roleta">
+              <div class="faixa"></div>
+              <div class="rcol" id="r-hora" tabindex="0" aria-label="Hora"></div>
+              <span class="sep">:</span>
+              <div class="rcol" id="r-min" tabindex="0" aria-label="Minutos"></div>
+            </div>
+            <button type="button" id="btn-hora-ok" class="btn primario">OK</button>
           </div>
           <input type="hidden" id="f-hora">
         </div>

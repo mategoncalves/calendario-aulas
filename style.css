@@ -169,3 +169,18 @@ dialog { max-height: 95vh; }
   .corpo { grid-template-columns: 1fr; }
   .lateral { position: static; max-height: none; margin-top: 0; order: -1; }
 }
+
+/* Horário: campo normal que abre a roleta */
+.campo-roleta { position: relative; }
+.campo-hora {
+  font: inherit; text-align: left; padding: .5rem .6rem; border: 1px solid var(--borda); border-radius: 8px;
+  background: #fff; cursor: pointer; width: 100%; display: flex; justify-content: space-between; align-items: center;
+}
+.campo-hora::after { content: "🕑"; font-size: .9rem; opacity: .6; }
+.campo-hora[aria-expanded="true"] { border-color: var(--primario); box-shadow: 0 0 0 2px rgba(47,95,208,.15); }
+.pop-roleta {
+  position: absolute; top: calc(100% + 4px); left: 0; z-index: 10; width: max(100%, 170px);
+  background: #fff; border: 1px solid var(--borda); border-radius: 10px; padding: .5rem;
+  box-shadow: 0 10px 28px rgba(20,24,33,.15); display: grid; gap: .5rem;
+}
+.pop-roleta .btn { padding: .35rem; }

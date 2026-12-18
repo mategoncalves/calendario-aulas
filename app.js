@@ -346,13 +346,17 @@ function abrirForm(aula, data) {
   }));
 
 
+  $("pop-roleta").hidden = true;
+  $("btn-hora").setAttribute("aria-expanded", "false");
+  $("f-hora").value = horaInicial;
+  $("btn-hora").textContent = horaInicial;
   $("dlg-aula").showModal();
-  definirRoleta(horaInicial); // só depois de abrir: a roleta precisa estar visível para rolar
   $("f-aluno").focus();
 }
 
 $("form-aula").addEventListener("submit", async (e) => {
   e.preventDefault();
+  fecharRoleta();
   const dados = {
     aluno: $("f-aluno").value.trim(),
     data: $("f-data").value,
@@ -409,7 +413,7 @@ function montarRoleta(col, valores) {
     return d;
   }));
   let t;
-  col.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(() => lerRoleta(), 60); marcarRoleta(col); });
+  col.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(() => { if (!$("pop-roleta").hidden) lerRoleta(); }, 60); marcarRoleta(col); });
   col.addEventListener("keydown", (e) => {
     if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
     e.preventDefault();
@@ -423,6 +427,7 @@ function marcarRoleta(col) {
 }
 function lerRoleta() {
   $("f-hora").value = `${HORAS[indiceRoleta($("r-hora"))]}:${MINUTOS[indiceRoleta($("r-min"))]}`;
+  $("btn-hora").textContent = $("f-hora").value;
 }
 function definirRoleta(hora) {
   const [h, m] = (hora || "14:00").split(":");
@@ -432,7 +437,32 @@ function definirRoleta(hora) {
   $("r-min").scrollTop = im * ITEM;
   marcarRoleta($("r-hora")); marcarRoleta($("r-min"));
   $("f-hora").value = `${HORAS[ih]}:${MINUTOS[im]}`;
+  $("btn-hora").textContent = $("f-hora").value;
 }
+
+// A roleta só aparece ao clicar no campo; ao escolher, volta ao campo normal.
+function abrirRoleta() {
+  $("pop-roleta").hidden = false;
+  $("btn-hora").setAttribute("aria-expanded", "true");
+  definirRoleta($("f-hora").value);
+  $("r-hora").focus();
+}
+function fecharRoleta() {
+  if ($("pop-roleta").hidden) return;
+  lerRoleta();
+  $("pop-roleta").hidden = true;
+  $("btn-hora").setAttribute("aria-expanded", "false");
+}
+$("btn-hora").addEventListener("click", () => ($("pop-roleta").hidden ? abrirRoleta() : fecharRoleta()));
+$("btn-hora-ok").addEventListener("click", fecharRoleta);
+// Escolher o minuto (clicando) é o último passo: fecha a roleta
+$("r-min").addEventListener("click", (e) => { if (e.target.parentElement === $("r-min")) setTimeout(fecharRoleta, 350); });
+$("pop-roleta").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fecharRoleta(); $("btn-hora").focus(); }
+});
+document.addEventListener("pointerdown", (e) => {
+  if (!$("pop-roleta").hidden && !e.target.closest(".campo-roleta")) fecharRoleta();
+});
 montarRoleta($("r-hora"), HORAS);
 montarRoleta($("r-min"), MINUTOS);
 $("f-ano").append(...ANOS.map(([v, n]) => new Option(n, v)));

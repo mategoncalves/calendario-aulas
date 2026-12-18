@@ -1,5 +1,5 @@
-import { firebaseConfig, emailsPermitidos } from "./firebase-config.js";
-import { ANOS, MATERIAS, EMENTAS } from "./ementas.js";
+import { firebaseConfig, emailsPermitidos } from "./firebase-config.js?v=20261218c";
+import { ANOS, MATERIAS, EMENTAS } from "./ementas.js?v=20261218c";
 
 const FB = "https://www.gstatic.com/firebasejs/12.19.0";
 const MODO_DEMO = !firebaseConfig.apiKey || firebaseConfig.apiKey === "COLE_AQUI";
@@ -9,7 +9,10 @@ const pad = (n) => String(n).padStart(2, "0");
 const isoData = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const NOMES_DIA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const brl = (v) => (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-const totalAula = (a) => (Number(a.valor) || 0) + (Number(a.deslocamento) || 0);
+// valor é por hora de aula; deslocamento é por aula
+const horasAula = (a) => (Number(a.duracao) || 60) / 60;
+const valorAula = (a) => (Number(a.valor) || 0) * horasAula(a);
+const totalAula = (a) => valorAula(a) + (Number(a.deslocamento) || 0);
 
 let mesAtual = new Date(); mesAtual.setDate(1);
 let aulas = [];          // aulas do intervalo visível
@@ -284,7 +287,7 @@ function chipAula(a) {
     a.professor && `Professor: ${a.professor}`,
     (a.responsavel || a.contato) && `Responsável: ${[a.responsavel, a.contato].filter(Boolean).join(" · ")}`,
     a.ano && nomeAno[a.ano],
-    (a.valor || a.deslocamento) && `Valor: ${brl(Number(a.valor))}` + (a.deslocamento ? ` + deslocamento ${brl(Number(a.deslocamento))}` : ""),
+    (a.valor || a.deslocamento) && `Valor: ${brl(Number(a.valor))}/h × ${horasAula(a)} h = ${brl(valorAula(a))}` + (a.deslocamento ? ` + deslocamento ${brl(Number(a.deslocamento))}` : "") + ` → total ${brl(totalAula(a))}`,
     a.topicos?.length && `\n${a.topicos.map((t) => "• " + t).join("\n")}`,
     a.ementa && `\n${a.ementa}`,
   ].filter(Boolean).join("\n");

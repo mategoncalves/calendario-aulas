@@ -154,7 +154,7 @@ dialog { max-height: 95vh; }
 }
 .lateral h2 { margin: 0 0 .7rem; font-size: 1.05rem; }
 .lat-totais { display: grid; gap: .35rem; padding-bottom: .7rem; border-bottom: 1px solid var(--borda); }
-.lat-totais div { display: flex; justify-content: space-between; align-items: baseline; font-size: .9rem; }
+.lat-totais div { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; font-size: .9rem; }
 .lat-totais strong { font-size: 1rem; }
 .ok { color: var(--pago); }
 .pend { color: var(--pend); }
@@ -165,7 +165,8 @@ dialog { max-height: 95vh; }
 .lat-linha strong:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lat-det { font-size: .78rem; margin-top: .1rem; }
 .lat-status { font-size: .78rem; font-weight: 600; margin-top: .2rem; }
-@media (max-width: 1000px) {
+@media (max-width: 1100px) { .corpo { grid-template-columns: minmax(0, 1fr) 230px; } }
+@media (max-width: 700px) {
   .corpo { grid-template-columns: 1fr; }
   .lateral { position: static; max-height: none; margin-top: 0; order: -1; }
 }

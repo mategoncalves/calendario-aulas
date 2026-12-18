@@ -123,3 +123,25 @@ fieldset.ementa legend { font-size: .9rem; font-weight: 500; padding: 0 .3rem; }
 .unidade label { display: flex; align-items: flex-start; gap: .45rem; font-weight: 400; font-size: .88rem; padding: .15rem 0; cursor: pointer; }
 .unidade input { width: auto; margin-top: .15rem; }
 dialog { max-height: 95vh; }
+
+/* Roleta de horário */
+.campo-roleta { display: grid; gap: .25rem; }
+.campo-roleta .lbl { font-size: .9rem; font-weight: 500; }
+.roleta {
+  position: relative; display: flex; justify-content: center; align-items: center; gap: .2rem;
+  height: 102px; border: 1px solid var(--borda); border-radius: 8px; background: #fff; overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+          mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+}
+.roleta .faixa { position: absolute; left: 6px; right: 6px; top: 34px; height: 34px; background: rgba(47,95,208,.09); border-radius: 6px; pointer-events: none; }
+.roleta .sep { font-weight: 700; font-size: 1.2rem; }
+.rcol {
+  height: 102px; width: 3.2rem; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none;
+  padding: 34px 0; box-sizing: border-box; outline: none; overscroll-behavior: contain;
+}
+.rcol::-webkit-scrollbar { display: none; }
+.rcol div { height: 34px; line-height: 34px; text-align: center; scroll-snap-align: center; color: #b0b6c0; cursor: pointer; font-size: 1rem; user-select: none; }
+.rcol div.on { color: var(--texto); font-weight: 700; font-size: 1.3rem; }
+.rcol:focus-visible { background: rgba(47,95,208,.05); }
+.linha { align-items: start; }
+.roleta { border: none; background: #f4f6f9; }

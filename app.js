@@ -271,7 +271,7 @@ function abrirForm(aula, data) {
   $("aula-erro").textContent = "";
   $("f-aluno").value = aula?.aluno ?? "";
   $("f-data").value = aula?.data ?? data ?? isoData(new Date());
-  $("f-hora").value = aula?.hora ?? "";
+  const horaInicial = aula?.hora ?? "14:00";
   $("f-duracao").value = String(aula?.duracao >= 120 ? 120 : 60);
   const conhecida = MATERIAS.includes(aula?.materia);
   $("f-materia").value = !aula ? "" : conhecida ? aula.materia : "Outra";
@@ -291,6 +291,7 @@ function abrirForm(aula, data) {
 
 
   $("dlg-aula").showModal();
+  definirRoleta(horaInicial); // só depois de abrir: a roleta precisa estar visível para rolar
   $("f-aluno").focus();
 }
 
@@ -335,11 +336,45 @@ $("f-aluno").addEventListener("change", () => {
 
 /* ---------- Matéria, ano e ementa ---------- */
 
-// Horários de 30 em 30 minutos, das 06:00 às 23:00
-$("f-hora").replaceChildren(new Option("Escolha...", ""), ...Array.from({ length: 35 }, (_, i) => {
-  const h = pad(6 + Math.floor(i / 2)) + ":" + (i % 2 ? "30" : "00");
-  return new Option(h, h);
-}));
+/* ---------- Roleta de horário ---------- */
+const ITEM = 34;
+const HORAS = Array.from({ length: 18 }, (_, i) => pad(6 + i)); // 06 a 23
+const MINUTOS = ["00", "30"];
+
+function montarRoleta(col, valores) {
+  col.replaceChildren(...valores.map((v, i) => {
+    const d = document.createElement("div");
+    d.textContent = v;
+    d.addEventListener("click", () => col.scrollTo({ top: i * ITEM, behavior: "smooth" }));
+    return d;
+  }));
+  let t;
+  col.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(() => lerRoleta(), 60); marcarRoleta(col); });
+  col.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    e.preventDefault();
+    col.scrollBy({ top: e.key === "ArrowDown" ? ITEM : -ITEM, behavior: "smooth" });
+  });
+}
+const indiceRoleta = (col) => Math.max(0, Math.min(col.children.length - 1, Math.round(col.scrollTop / ITEM)));
+function marcarRoleta(col) {
+  const i = indiceRoleta(col);
+  [...col.children].forEach((d, j) => d.classList.toggle("on", j === i));
+}
+function lerRoleta() {
+  $("f-hora").value = `${HORAS[indiceRoleta($("r-hora"))]}:${MINUTOS[indiceRoleta($("r-min"))]}`;
+}
+function definirRoleta(hora) {
+  const [h, m] = (hora || "14:00").split(":");
+  const ih = Math.max(0, HORAS.indexOf(h));
+  const im = m === "30" ? 1 : 0;
+  $("r-hora").scrollTop = ih * ITEM;
+  $("r-min").scrollTop = im * ITEM;
+  marcarRoleta($("r-hora")); marcarRoleta($("r-min"));
+  $("f-hora").value = `${HORAS[ih]}:${MINUTOS[im]}`;
+}
+montarRoleta($("r-hora"), HORAS);
+montarRoleta($("r-min"), MINUTOS);
 $("f-ano").append(...ANOS.map(([v, n]) => new Option(n, v)));
 
 function dadosMateria() {

@@ -65,7 +65,16 @@
       </div>
       <div class="linha">
         <label>Data<input type="date" id="f-data" required></label>
-        <label>Horário<select id="f-hora" required></select></label>
+        <div class="campo-roleta">
+          <span class="lbl">Horário</span>
+          <div class="roleta">
+            <div class="faixa"></div>
+            <div class="rcol" id="r-hora" tabindex="0" aria-label="Hora"></div>
+            <span class="sep">:</span>
+            <div class="rcol" id="r-min" tabindex="0" aria-label="Minutos"></div>
+          </div>
+          <input type="hidden" id="f-hora">
+        </div>
         <label>Duração
           <select id="f-duracao" required>
             <option value="60">1 hora</option>

@@ -1,4 +1,5 @@
 import { firebaseConfig, emailsPermitidos } from "./firebase-config.js";
+import { ANOS, MATERIAS, EMENTAS } from "./ementas.js";
 
 const FB = "https://www.gstatic.com/firebasejs/12.19.0";
 const MODO_DEMO = !firebaseConfig.apiKey || firebaseConfig.apiKey === "COLE_AQUI";
@@ -13,6 +14,8 @@ let aulas = [];          // aulas do intervalo visível
 let cancelarEscuta = null;
 let aulaEditando = null; // id da aula aberta no formulário, ou null
 let store;               // camada de dados (demo ou Firebase)
+let ementas = EMENTAS;   // { materia: { ano: { unidade: [tópicos] } } }, substituída pela do banco
+const nomeAno = Object.fromEntries(ANOS);
 
 /* ---------- Camada de dados ---------- */
 
@@ -32,11 +35,12 @@ function storeDemo() {
     async atualizar(id, dados) { gravar(ler().map((a) => (a.id === id ? { ...a, ...dados } : a))); },
     async excluir(id) { gravar(ler().filter((a) => a.id !== id)); },
     async sair() {},
+    async carregarEmentas() { return EMENTAS; },
   };
 }
 
 async function storeFirebase(user, fs, auth) {
-  const { getFirestore, collection, query, where, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } = fs;
+  const { getFirestore, collection, query, where, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, getDocs, writeBatch } = fs;
   const db = getFirestore();
   const col = collection(db, "aulas");
   return {
@@ -49,8 +53,40 @@ async function storeFirebase(user, fs, auth) {
     atualizar: (id, dados) => updateDoc(doc(db, "aulas", id), { ...dados, atualizadoPor: user.email, atualizadoEm: serverTimestamp() }),
     excluir: (id) => deleteDoc(doc(db, "aulas", id)),
     sair: () => auth.signOut(auth.getAuth()),
+
+    // Ementas ficam na coleção "ementas" (um documento por matéria e ano).
+    // Se faltar algum documento, copia da ementa base (ementas.js).
+    async carregarEmentas() {
+      const colE = collection(db, "ementas");
+      const snap = await getDocs(colE);
+      const existentes = new Set(snap.docs.map((d) => d.id));
+      const batch = writeBatch(db);
+      let faltando = 0;
+      for (const [materia, anos] of Object.entries(EMENTAS)) {
+        for (const [ano, unidades] of Object.entries(anos)) {
+          const id = idEmenta(materia, ano);
+          if (existentes.has(id)) continue;
+          batch.set(doc(db, "ementas", id), {
+            materia, ano,
+            unidades: Object.entries(unidades).map(([nome, topicos]) => ({ nome, topicos })),
+          });
+          faltando++;
+        }
+      }
+      if (faltando) await batch.commit();
+      const todos = faltando ? await getDocs(colE) : snap;
+      const mapa = {};
+      for (const d of todos.docs) {
+        const e = d.data();
+        (mapa[e.materia] ??= {})[e.ano] = Object.fromEntries(e.unidades.map((u) => [u.nome, u.topicos]));
+      }
+      return mapa;
+    },
   };
 }
+
+const idEmenta = (materia, ano) =>
+  `${materia.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()}_${ano}`;
 
 /* ---------- Inicialização ---------- */
 
@@ -101,6 +137,8 @@ async function iniciar() {
 }
 
 function mostrarCalendario() {
+  store.carregarEmentas().then((m) => { if (m && Object.keys(m).length) ementas = m; })
+    .catch((err) => console.warn("Usando ementa base:", err));
   $("tela-login").hidden = true;
   $("tela-cal").hidden = false;
   $("usuario").textContent = store.usuario;
@@ -192,6 +230,8 @@ function chipAula(a) {
     `${a.hora} · ${a.aluno} · ${a.materia}`,
     a.professor && `Professor: ${a.professor}`,
     (a.responsavel || a.contato) && `Responsável: ${[a.responsavel, a.contato].filter(Boolean).join(" · ")}`,
+    a.ano && nomeAno[a.ano],
+    a.topicos?.length && `\n${a.topicos.map((t) => "• " + t).join("\n")}`,
     a.ementa && `\n${a.ementa}`,
   ].filter(Boolean).join("\n");
   el.addEventListener("click", (e) => { e.stopPropagation(); abrirForm(a); });
@@ -232,9 +272,13 @@ function abrirForm(aula, data) {
   $("f-aluno").value = aula?.aluno ?? "";
   $("f-data").value = aula?.data ?? data ?? isoData(new Date());
   $("f-hora").value = aula?.hora ?? "";
-  $("f-duracao").value = aula?.duracao ?? 60;
-  $("f-materia").value = aula?.materia ?? "";
+  $("f-duracao").value = String(aula?.duracao >= 120 ? 120 : 60);
+  const conhecida = MATERIAS.includes(aula?.materia);
+  $("f-materia").value = !aula ? "" : conhecida ? aula.materia : "Outra";
+  $("f-materia-nome").value = aula && !conhecida ? (aula.materia === "Outra" ? "" : aula.materia) : "";
+  $("f-ano").value = aula?.ano ?? "";
   $("f-ementa").value = aula?.ementa ?? "";
+  desenharEmenta(aula?.topicos ?? []);
   $("f-pago").checked = aula?.pago ?? false;
   $("f-professor").value = aula?.professor ?? "";
   $("f-responsavel").value = aula?.responsavel ?? "";
@@ -245,11 +289,6 @@ function abrirForm(aula, data) {
     const o = document.createElement("option"); o.value = n; return o;
   }));
 
-  // Sugestões de matérias já usadas
-  const dl = $("lista-materias");
-  dl.replaceChildren(...[...new Set(aulas.map((x) => x.materia).filter(Boolean))].map((m) => {
-    const o = document.createElement("option"); o.value = m; return o;
-  }));
 
   $("dlg-aula").showModal();
   $("f-aluno").focus();
@@ -262,8 +301,7 @@ $("form-aula").addEventListener("submit", async (e) => {
     data: $("f-data").value,
     hora: $("f-hora").value,
     duracao: Number($("f-duracao").value) || 60,
-    materia: $("f-materia").value.trim(),
-    ementa: $("f-ementa").value.trim(),
+    ...dadosMateria(),
     pago: $("f-pago").checked,
     professor: $("f-professor").value,
     responsavel: $("f-responsavel").value.trim(),
@@ -292,7 +330,106 @@ $("f-aluno").addEventListener("change", () => {
   if (!$("f-responsavel").value) $("f-responsavel").value = ultima.responsavel || "";
   if (!$("f-contato").value) $("f-contato").value = ultima.contato || "";
   if (!$("f-professor").value) $("f-professor").value = ultima.professor || "";
+  if (!$("f-ano").value && ultima.ano) { $("f-ano").value = ultima.ano; desenharEmenta(marcadosAtuais()); }
 });
+
+/* ---------- Matéria, ano e ementa ---------- */
+
+// Horários de 30 em 30 minutos, das 06:00 às 23:00
+$("f-hora").replaceChildren(new Option("Escolha...", ""), ...Array.from({ length: 35 }, (_, i) => {
+  const h = pad(6 + Math.floor(i / 2)) + ":" + (i % 2 ? "30" : "00");
+  return new Option(h, h);
+}));
+$("f-ano").append(...ANOS.map(([v, n]) => new Option(n, v)));
+
+function dadosMateria() {
+  const materia = $("f-materia").value;
+  if (materia === "Outra") {
+    return { materia: $("f-materia-nome").value.trim() || "Outra", ano: "", topicos: [], ementa: $("f-ementa").value.trim() };
+  }
+  const temCaixas = !$("ementa-caixas").hidden;
+  return {
+    materia,
+    ano: $("f-ano").value,
+    topicos: temCaixas ? [...$("ementa-caixas").querySelectorAll("input:checked")].map((c) => c.value) : [],
+    ementa: temCaixas ? "" : $("f-ementa").value.trim(),
+  };
+}
+
+function desenharEmenta(marcados = []) {
+  const materia = $("f-materia").value;
+  const ano = $("f-ano").value;
+  const outra = materia === "Outra";
+  $("campo-ano").hidden = outra;
+  $("f-ano").required = !outra;
+  $("campo-materia-nome").hidden = !outra;
+  $("f-materia-nome").required = outra;
+
+  const caixas = $("ementa-caixas");
+  const texto = $("f-ementa");
+  const dica = $("ementa-dica");
+  caixas.replaceChildren();
+  $("ementa-contagem").textContent = "";
+
+  if (outra) {
+    caixas.hidden = true; texto.hidden = false; dica.hidden = true;
+    return;
+  }
+  const unidades = ementas[materia]?.[ano];
+  if (!materia || !ano) {
+    caixas.hidden = true; texto.hidden = true; dica.hidden = false;
+    dica.textContent = "Escolha a matéria e o ano para ver os conteúdos.";
+    return;
+  }
+  if (!unidades) {
+    caixas.hidden = true; texto.hidden = false; dica.hidden = false;
+    dica.textContent = `Não há ementa de ${materia} para o ${nomeAno[ano]}. Descreva o conteúdo abaixo.`;
+    return;
+  }
+  dica.hidden = true; texto.hidden = true; caixas.hidden = false;
+  const sel = new Set(marcados);
+  for (const [nome, topicos] of Object.entries(unidades)) {
+    const bloco = document.createElement("div");
+    bloco.className = "unidade";
+    const h = document.createElement("h4");
+    h.textContent = nome;
+    bloco.append(h);
+    for (const t of topicos) {
+      const lab = document.createElement("label");
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.value = t; cb.checked = sel.has(t);
+      lab.append(cb, document.createTextNode(t));
+      bloco.append(lab);
+    }
+    caixas.append(bloco);
+  }
+  // Tópicos marcados que não existem mais na ementa continuam aparecendo
+  const extras = marcados.filter((t) => !Object.values(unidades).flat().includes(t));
+  if (extras.length) {
+    const bloco = document.createElement("div");
+    bloco.className = "unidade";
+    bloco.innerHTML = "<h4>Outros tópicos marcados</h4>";
+    for (const t of extras) {
+      const lab = document.createElement("label");
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.value = t; cb.checked = true;
+      lab.append(cb, document.createTextNode(t));
+      bloco.append(lab);
+    }
+    caixas.append(bloco);
+  }
+  atualizarContagem();
+}
+
+function atualizarContagem() {
+  const n = $("ementa-caixas").querySelectorAll("input:checked").length;
+  $("ementa-contagem").textContent = n ? `(${n} selecionado${n > 1 ? "s" : ""})` : "";
+}
+
+$("ementa-caixas").addEventListener("change", atualizarContagem);
+$("f-materia").addEventListener("change", () => desenharEmenta());
+$("f-ano").addEventListener("change", () => desenharEmenta());
+const marcadosAtuais = () => [...$("ementa-caixas").querySelectorAll("input:checked")].map((c) => c.value);
 
 $("btn-cancelar").addEventListener("click", () => $("dlg-aula").close());
 $("btn-excluir").addEventListener("click", async () => {

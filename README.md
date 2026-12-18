@@ -18,6 +18,7 @@ Enquanto `firebase-config.js` estiver com `COLE_AQUI`, o site roda em **modo dem
 | `index.html`, `style.css`, `app.js` | O site |
 | `firebase-config.js` | Chaves do Firebase e lista de e-mails permitidos |
 | `firestore.rules` | Regras de segurança do banco (quem pode ler/escrever) |
+| `ementas.js` | Ementa base (BNCC) de Matemática, Física e Química por ano. É copiada para a coleção `ementas` do Firestore no primeiro login |
 
 ## Como publicar (uma vez só, ~15 minutos)
 
@@ -45,4 +46,6 @@ Pronto: os dois entram com e-mail e senha e veem o mesmo calendário, que atuali
 - **Marcar aula:** clique num dia (ou em **+ Nova aula**).
 - **Editar / excluir:** clique na aula.
 - **Pago / Não pago:** clique na etiqueta da própria aula.
+- **Ementa:** escolha a matéria e o ano do aluno e marque os conteúdos. Em **Outra** (ensino superior) a ementa vira texto livre.
+- **Horário:** de meia em meia hora. **Duração:** 1 ou 2 horas.
 - No celular o mês vira uma lista com só os dias que têm aula.

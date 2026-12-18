@@ -65,12 +65,33 @@
       </div>
       <div class="linha">
         <label>Data<input type="date" id="f-data" required></label>
-        <label>Horário<input type="time" id="f-hora" required></label>
-        <label>Duração (min)<input type="number" id="f-duracao" min="15" step="15" value="60" required></label>
+        <label>Horário<select id="f-hora" required></select></label>
+        <label>Duração
+          <select id="f-duracao" required>
+            <option value="60">1 hora</option>
+            <option value="120">2 horas</option>
+          </select>
+        </label>
       </div>
-      <label>Matéria<input id="f-materia" required maxlength="100" list="lista-materias"></label>
-      <datalist id="lista-materias"></datalist>
-      <label>Ementa<textarea id="f-ementa" rows="7" placeholder="Conteúdo da aula, tópicos, exercícios, tarefa de casa..."></textarea></label>
+      <div class="linha2">
+        <label>Matéria
+          <select id="f-materia" required>
+            <option value="">Escolha...</option>
+            <option>Matemática</option>
+            <option>Física</option>
+            <option>Química</option>
+            <option value="Outra">Outra (ensino superior)</option>
+          </select>
+        </label>
+        <label id="campo-ano">Ano do aluno<select id="f-ano"><option value="">Escolha...</option></select></label>
+        <label id="campo-materia-nome" hidden>Nome da matéria<input id="f-materia-nome" maxlength="100" placeholder="Ex.: Cálculo I"></label>
+      </div>
+      <fieldset class="ementa">
+        <legend>Ementa <span id="ementa-contagem" class="muted"></span></legend>
+        <p id="ementa-dica" class="muted">Escolha a matéria e o ano para ver os conteúdos.</p>
+        <div id="ementa-caixas"></div>
+        <textarea id="f-ementa" rows="6" hidden placeholder="Conteúdo da aula, tópicos, exercícios..."></textarea>
+      </fieldset>
       <label class="check"><input type="checkbox" id="f-pago"> Aula paga</label>
       <p id="aula-erro" class="erro" role="alert"></p>
       <div class="rodape">

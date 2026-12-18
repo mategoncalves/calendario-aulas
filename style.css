@@ -113,3 +113,13 @@ dialog::backdrop { background: rgba(20, 24, 33, .45); }
   .linha2 { grid-template-columns: 1fr; }
   .linha label:first-child { grid-column: 1 / -1; }
 }
+
+/* Ementa com caixas de seleção */
+fieldset.ementa { border: 1px solid var(--borda); border-radius: 10px; padding: .5rem .8rem .8rem; margin: 0; min-width: 0; }
+fieldset.ementa legend { font-size: .9rem; font-weight: 500; padding: 0 .3rem; }
+#ementa-dica { margin: .2rem 0; }
+#ementa-caixas { max-height: 280px; overflow-y: auto; display: grid; gap: .6rem; }
+.unidade h4 { margin: .2rem 0 .3rem; font-size: .82rem; color: var(--primario); text-transform: uppercase; letter-spacing: .02em; }
+.unidade label { display: flex; align-items: flex-start; gap: .45rem; font-weight: 400; font-size: .88rem; padding: .15rem 0; cursor: pointer; }
+.unidade input { width: auto; margin-top: .15rem; }
+dialog { max-height: 95vh; }

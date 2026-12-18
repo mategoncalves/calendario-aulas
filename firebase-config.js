@@ -14,5 +14,5 @@ export const firebaseConfig = {
 // (A regra de verdade está em firestore.rules; esta lista só melhora a mensagem de erro.)
 export const emailsPermitidos = [
   "mategoncalves@gmail.com",
-  "EMAIL_DO_ABRAAO@exemplo.com",
+  "brakmartins@gmail.com",
 ];

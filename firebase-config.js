@@ -4,10 +4,10 @@
 // Depois de criar o projeto no Firebase, cole aqui os valores de
 // Console do Firebase > Configurações do projeto > Seus apps > App da Web.
 export const firebaseConfig = {
-  apiKey: "COLE_AQUI",
-  authDomain: "SEU-PROJETO.firebaseapp.com",
-  projectId: "SEU-PROJETO",
-  appId: "COLE_AQUI",
+  apiKey: "AIzaSyDH4QE-HtB0GTe9aJ4XoGDncMuebqPLoFU",
+  authDomain: "calendario-aulas-4b7ee.firebaseapp.com",
+  projectId: "calendario-aulas-4b7ee",
+  appId: "1:1099089971511:web:262fc5d57df7b11f5532b2",
 };
 
 // Apenas estes e-mails conseguem ver e editar o calendário.

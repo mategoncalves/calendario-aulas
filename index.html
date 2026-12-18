@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendário de Aulas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Tela de login -->
+  <section id="tela-login" class="login" hidden>
+    <form id="form-login" class="login-card">
+      <h1>Calendário de Aulas</h1>
+      <p class="muted">Acesso restrito ao Mateus e ao Abraão.</p>
+      <label>E-mail<input type="email" id="login-email" autocomplete="username" required></label>
+      <label>Senha<input type="password" id="login-senha" autocomplete="current-password" required></label>
+      <button type="submit" class="btn primario">Entrar</button>
+      <p id="login-erro" class="erro" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- Calendário -->
+  <section id="tela-cal" hidden>
+    <header class="topo">
+      <div class="nav">
+        <button id="btn-ant" class="btn icone" aria-label="Mês anterior">‹</button>
+        <h1 id="titulo-mes"></h1>
+        <button id="btn-prox" class="btn icone" aria-label="Próximo mês">›</button>
+        <button id="btn-hoje" class="btn">Hoje</button>
+      </div>
+      <div class="acoes">
+        <span id="resumo" class="resumo"></span>
+        <button id="btn-nova" class="btn primario">+ Nova aula</button>
+        <span id="usuario" class="muted"></span>
+        <button id="btn-sair" class="btn">Sair</button>
+      </div>
+    </header>
+    <p id="aviso-demo" class="aviso" hidden>
+      Modo demonstração: o Firebase ainda não foi configurado, então não há login e as aulas ficam salvas só neste navegador.
+    </p>
+    <div class="semana" aria-hidden="true">
+      <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+    </div>
+    <div id="grade" class="grade"></div>
+  </section>
+
+  <!-- Formulário da aula -->
+  <dialog id="dlg-aula">
+    <form id="form-aula" method="dialog">
+      <h2 id="dlg-titulo">Nova aula</h2>
+      <label>Aluno<input id="f-aluno" required maxlength="100"></label>
+      <div class="linha">
+        <label>Data<input type="date" id="f-data" required></label>
+        <label>Horário<input type="time" id="f-hora" required></label>
+        <label>Duração (min)<input type="number" id="f-duracao" min="15" step="15" value="60" required></label>
+      </div>
+      <label>Matéria<input id="f-materia" required maxlength="100" list="lista-materias"></label>
+      <datalist id="lista-materias"></datalist>
+      <label>Ementa<textarea id="f-ementa" rows="7" placeholder="Conteúdo da aula, tópicos, exercícios, tarefa de casa..."></textarea></label>
+      <label class="check"><input type="checkbox" id="f-pago"> Aula paga</label>
+      <p id="aula-erro" class="erro" role="alert"></p>
+      <div class="rodape">
+        <button type="button" id="btn-excluir" class="btn perigo">Excluir</button>
+        <span class="espaco"></span>
+        <button type="button" id="btn-cancelar" class="btn">Cancelar</button>
+        <button type="submit" class="btn primario">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

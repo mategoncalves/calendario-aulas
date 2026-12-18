@@ -1,0 +1,112 @@
+:root {
+  --fundo: #f6f7f9;
+  --cartao: #ffffff;
+  --borda: #e2e5ea;
+  --texto: #1f2430;
+  --muted: #6b7280;
+  --primario: #2f5fd0;
+  --pago: #1f8a4c;
+  --pago-bg: #e3f4ea;
+  --pend: #b4531a;
+  --pend-bg: #fdecdf;
+  --hoje: #eef3ff;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+.muted { color: var(--muted); font-size: .9rem; }
+.erro { color: #b42318; min-height: 1.2em; margin: .25rem 0 0; font-size: .9rem; }
+
+.btn {
+  font: inherit; border: 1px solid var(--borda); background: var(--cartao);
+  padding: .45rem .8rem; border-radius: 8px; cursor: pointer; color: var(--texto);
+}
+.btn:hover { background: #f0f2f5; }
+.btn.primario { background: var(--primario); border-color: var(--primario); color: #fff; }
+.btn.primario:hover { filter: brightness(1.08); }
+.btn.perigo { color: #b42318; border-color: #f2c4c0; }
+.btn.icone { font-size: 1.3rem; line-height: 1; padding: .3rem .7rem; }
+
+/* Login */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
+.login-card {
+  background: var(--cartao); border: 1px solid var(--borda); border-radius: 14px;
+  padding: 2rem; width: min(380px, 100%); display: grid; gap: .8rem;
+}
+.login-card h1 { margin: 0; font-size: 1.4rem; }
+
+label { display: grid; gap: .25rem; font-size: .9rem; font-weight: 500; }
+input, textarea {
+  font: inherit; padding: .5rem .6rem; border: 1px solid var(--borda);
+  border-radius: 8px; background: #fff; width: 100%;
+}
+textarea { resize: vertical; }
+label.check { display: flex; align-items: center; gap: .5rem; }
+label.check input { width: auto; }
+
+/* Topo */
+#tela-cal { padding: 1rem; max-width: 1300px; margin: 0 auto; }
+.topo { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; align-items: center; margin-bottom: .75rem; }
+.nav, .acoes { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.nav h1 { margin: 0 .25rem; font-size: 1.35rem; min-width: 11ch; text-align: center; }
+.resumo { font-size: .85rem; color: var(--muted); }
+.aviso { background: #fff7d6; border: 1px solid #f1dc8a; padding: .5rem .75rem; border-radius: 8px; font-size: .9rem; }
+
+/* Grade do mês */
+.semana, .grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.semana span { padding: .3rem .4rem; font-size: .8rem; color: var(--muted); font-weight: 600; }
+.grade { gap: 1px; background: var(--borda); border: 1px solid var(--borda); border-radius: 10px; overflow: hidden; }
+.dia {
+  background: var(--cartao); min-height: 120px; padding: .3rem; display: flex;
+  flex-direction: column; gap: 3px; cursor: pointer;
+}
+.dia.fora { background: #fafbfc; }
+.dia.fora .num { color: #b8bdc6; }
+.dia.hoje { background: var(--hoje); }
+.dia .num { font-size: .8rem; font-weight: 600; padding: 0 .15rem; }
+.dia .dia-semana { display: none; }
+
+.aula {
+  display: flex; align-items: center; gap: .3rem; font-size: .78rem;
+  border-radius: 6px; padding: .15rem .25rem .15rem .35rem; border-left: 3px solid var(--pend);
+  background: var(--pend-bg); cursor: pointer; min-width: 0;
+}
+.aula.pago { border-left-color: var(--pago); background: var(--pago-bg); }
+.aula .txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aula .mat { display: block; overflow: hidden; text-overflow: ellipsis; }
+.aula .hora { font-weight: 600; }
+.aula .mat { color: var(--muted); }
+.flag {
+  flex: none; font: inherit; font-size: .68rem; font-weight: 700; border-radius: 999px;
+  padding: .05rem .45rem; cursor: pointer; border: 1px solid currentColor; background: #fff;
+}
+.flag.pago { color: var(--pago); }
+.flag.pend { color: var(--pend); }
+.flag:hover { filter: brightness(.9); }
+
+/* Diálogo */
+dialog { border: none; border-radius: 14px; padding: 0; width: min(560px, 95vw); }
+dialog::backdrop { background: rgba(20, 24, 33, .45); }
+#form-aula { padding: 1.4rem; display: grid; gap: .8rem; }
+#form-aula h2 { margin: 0; }
+.linha { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: .6rem; }
+.rodape { display: flex; gap: .5rem; align-items: center; }
+.espaco { flex: 1; }
+
+/* Celular: vira uma lista de dias */
+@media (max-width: 700px) {
+  .semana { display: none; }
+  .grade { grid-template-columns: 1fr; }
+  .dia { min-height: 0; flex-direction: column; }
+  .dia.fora, .dia.vazio { display: none; }
+  .dia .dia-semana { display: inline; color: var(--muted); font-weight: 500; margin-left: .3rem; }
+  .aula { font-size: .9rem; padding: .35rem .4rem; }
+  .aula .mat { display: inline; }
+  .aula .mat::before { content: " · "; }
+  .flag { font-size: .75rem; padding: .15rem .6rem; }
+  .linha { grid-template-columns: 1fr 1fr; }
+  .linha label:first-child { grid-column: 1 / -1; }
+}

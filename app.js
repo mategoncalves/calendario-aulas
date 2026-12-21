@@ -1,5 +1,5 @@
-import { firebaseConfig, emailsPermitidos } from "./firebase-config.js?v=20261221a";
-import { ANOS, MATERIAS, EMENTAS } from "./ementas.js?v=20261221a";
+import { firebaseConfig, emailsPermitidos } from "./firebase-config.js?v=20261221b";
+import { ANOS, MATERIAS, EMENTAS } from "./ementas.js?v=20261221b";
 
 const FB = "https://www.gstatic.com/firebasejs/12.19.0";
 const MODO_DEMO = !firebaseConfig.apiKey || firebaseConfig.apiKey === "COLE_AQUI";

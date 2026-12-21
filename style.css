@@ -207,3 +207,14 @@ input:disabled { background: #f1f2f4; color: var(--muted); }
 /* Aula de cortesia */
 .aula.cortesia { border-left-color: #7c5cc4; background: #efe9fb; }
 .flag.cortesia { color: #7c5cc4; cursor: default; }
+
+/* Tabela de pacotes (painel lateral) */
+.pacotes { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.pacotes th { white-space: nowrap; text-align: left; font-weight: 600; color: var(--muted); font-size: .75rem; padding: 0 .3rem .35rem; }
+.pacotes td { padding: .45rem .3rem; border-top: 1px solid var(--borda); vertical-align: top; white-space: nowrap; }
+.pacotes th:not(:first-child), .pacotes td:not(:first-child) { text-align: right; }
+.pacotes td:first-child { white-space: normal; }
+.pacotes small { display: block; color: var(--pago); font-size: .72rem; }
+.pacotes tr.destaque td { background: var(--hoje); font-weight: 700; }
+.pacotes tr.destaque td:first-child { border-left: 3px solid var(--primario); }
+.pacotes .selo { display: inline-block; background: var(--primario); color: #fff; font-size: .62rem; font-weight: 600; padding: .05rem .4rem; border-radius: 999px; vertical-align: middle; }

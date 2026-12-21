@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Calendário de Aulas</title>
-  <link rel="stylesheet" href="style.css?v=20261218e">
+  <link rel="stylesheet" href="style.css?v=20261221a">
 </head>
 <body>
   <!-- Tela de login -->
@@ -45,7 +45,7 @@
         </div>
         <div id="grade" class="grade"></div>
       </div>
-      <aside id="lateral" class="lateral" aria-label="Resumo do mês e tabela de preços">
+      <aside id="lateral" class="lateral" aria-label="Resumo do mês, tabela de preços e pacotes">
        <section class="lat-card">
         <h2 id="lat-titulo">Resumo do mês</h2>
         <div class="lat-totais">
@@ -67,6 +67,19 @@
           <p class="muted nota">Valores por hora de aula. O deslocamento é somado à parte.</p>
           <button type="submit" id="btn-precos-salvar" class="btn primario" hidden>Salvar preços</button>
         </form>
+       </section>
+       <section class="lat-card">
+        <h2>Pacotes · Fundamental e Médio</h2>
+        <table class="pacotes">
+          <thead><tr><th>Opção</th><th>Total</th><th>Por aula</th></tr></thead>
+          <tbody>
+            <tr><td>Aula avulsa</td><td>R$ 140</td><td>R$ 140</td></tr>
+            <tr><td>Pacote 6 aulas<small>economize R$ 120</small></td><td>R$ 720</td><td>R$ 120</td></tr>
+            <tr class="destaque"><td>Pacote 8 aulas <span class="selo">Mais escolhido</span><small>economize R$ 320</small></td><td>R$ 800</td><td>R$ 100</td></tr>
+            <tr><td>Pacote 12 aulas<small>economize R$ 540</small></td><td>R$ 1.140</td><td>R$ 95</td></tr>
+          </tbody>
+        </table>
+        <p class="muted nota">Economia comparada a pagar as aulas avulsas (R$ 140 cada).</p>
        </section>
       </aside>
     </div>
@@ -151,6 +164,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="app.js?v=20261218e"></script>
+  <script type="module" src="app.js?v=20261221a"></script>
 </body>
 </html>

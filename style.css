@@ -217,6 +217,8 @@ input:disabled { background: #f1f2f4; color: var(--muted); }
 .pacotes small { display: block; color: var(--pago); font-size: .72rem; }
 .pacotes tr.destaque td { background: var(--hoje); font-weight: 700; }
 .pacotes tr.destaque td:first-child { border-left: 3px solid var(--primario); }
-.pacotes .selo { display: inline-block; background: var(--primario); color: #fff; font-size: .62rem; font-weight: 600; padding: .05rem .4rem; border-radius: 999px; vertical-align: middle; }
+.pacotes .selo { display: block; width: fit-content; margin-top: .15rem; background: var(--primario); color: #fff; font-size: .62rem; font-weight: 600; padding: .1rem .45rem; border-radius: 999px; vertical-align: middle; }
 .lat-card h3 { margin: .9rem 0 .3rem; font-size: .9rem; }
 .lat-card h2 + h3 { margin-top: 0; }
+.pacotes .det { display: block; font-weight: 400; color: var(--muted); font-size: .74rem; }
+.pacotes .mensal { font-size: .62rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--primario); border: 1px solid var(--primario); border-radius: 999px; padding: 0 .35rem; vertical-align: middle; }
